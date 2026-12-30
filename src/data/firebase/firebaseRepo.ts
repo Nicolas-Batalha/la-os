@@ -4,8 +4,8 @@ import {
   signInWithEmailAndPassword, signInWithPopup, signOut, type Auth,
 } from 'firebase/auth'
 import {
-  collection, connectFirestoreEmulator, deleteDoc, doc, getDoc, getDocs, getFirestore, query, serverTimestamp, setDoc, Timestamp,
-  updateDoc, where, writeBatch, type DocumentData, type Firestore, type WriteBatch,
+  collection, connectFirestoreEmulator, deleteDoc, doc, getDoc, getDocs, getFirestore, onSnapshot, query, serverTimestamp, setDoc, Timestamp,
+  updateDoc, where, writeBatch, type DocumentData, type Firestore, type Query, type Unsubscribe, type WriteBatch,
 } from 'firebase/firestore'
 import type { Member } from '../../domain/types'
 import {
@@ -38,6 +38,12 @@ function authFail(e: unknown): never {
 }
 
 const bySortOrder = (a: { sortOrder: number }, b: { sortOrder: number }) => a.sortOrder - b.sortOrder
+
+/** Subcollections of a couple and the Table name the UI knows them by. */
+const SUBCOLLECTIONS: [string, Table][] = [
+  ['transactions', 'transactions'], ['goals', 'goals'], ['categories', 'categories'], ['monthPlans', 'month_plans'],
+  ['weddingItems', 'wedding_items'], ['needLists', 'need_lists'], ['needItems', 'need_items'],
+]
 
 /** Firestore's limit of writes per batch. */
 const MAX_BATCH = 500
@@ -278,5 +284,25 @@ export class FirebaseRepo implements Repository {
     }
   }
 
-  subscribe(_onChange: (table: Table) => void) { return () => {} }
+  subscribe(onChange: (table: Table) => void) {
+    let cancelled = false
+    const offs: Unsubscribe[] = []
+    const listen = (target: Query, table: Table) => {
+      // The first snapshots are the current state (cache, then server): only later ones are changes.
+      let synced = false
+      offs.push(onSnapshot(target, (snap) => {
+        if (!synced) synced = !snap.metadata.fromCache
+        else if (snap.docChanges().length > 0) onChange(table)
+      }, () => {}))
+    }
+    void this.coupleId().then((c) => {
+      if (cancelled) return
+      for (const [sub, table] of SUBCOLLECTIONS) listen(collection(this.db, 'couples', c, sub), table)
+      listen(query(collection(this.db, 'members'), where('coupleId', '==', c)), 'members')
+    }, () => {})
+    return () => {
+      cancelled = true
+      offs.forEach((off) => off())
+    }
+  }
 }

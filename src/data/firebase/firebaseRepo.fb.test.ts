@@ -264,3 +264,71 @@ describe('FirebaseRepo couple data', () => {
     expect(await repo.listWeddingItems()).toEqual([w])
   })
 })
+
+describe('FirebaseRepo realtime', () => {
+  const pause = (ms: number) => new Promise((r) => setTimeout(r, ms))
+
+  async function pair() {
+    const { repo: a, c } = await coupleWithOne()
+    const b = await joiner(c.inviteCode)
+    await b.join()
+    const bMe = (await b.repo.getMe())!
+    return { a, b: b.repo, bMe }
+  }
+  const expense = (memberId: string) => ({
+    type: 'expense' as const, amount: 990, categoryId: null, goalId: null, memberId, date: '2026-12-30', note: null, isContribution: false,
+  })
+
+  test('subscribe notifies when the partner adds a transaction', async () => {
+    const { a, b, bMe } = await pair()
+    const seen: string[] = []
+    const off = a.subscribe((t) => seen.push(t))
+    await pause(800)
+    await b.saveTransaction(expense(bMe.id))
+    await eventually(() => seen.includes('transactions'))
+    off()
+  })
+
+  test('subscribe ignores the initial snapshot', async () => {
+    const { a } = await pair()
+    const seen: string[] = []
+    const off = a.subscribe((t) => seen.push(t))
+    await pause(1500)
+    off()
+    expect(seen).toEqual([])
+  })
+
+  test('unsubscribe stops notifications', async () => {
+    const { a, b, bMe } = await pair()
+    const seen: string[] = []
+    const off = a.subscribe((t) => seen.push(t))
+    await pause(800)
+    off()
+    await b.saveTransaction(expense(bMe.id))
+    await pause(1500)
+    expect(seen).toEqual([])
+  })
+
+  test("member rename notifies 'members'", async () => {
+    const { a, b } = await pair()
+    const seen: string[] = []
+    const off = a.subscribe((t) => seen.push(t))
+    await pause(800)
+    await b.updateMe({ name: 'Bia Nova', color: '#FFB38A' })
+    await eventually(() => seen.includes('members'))
+    off()
+  })
+
+  test('table names match the Repository contract', async () => {
+    const { a, b, bMe } = await pair()
+    const seen = new Set<string>()
+    const off = a.subscribe((t) => seen.add(t))
+    await pause(800)
+    const [list] = await b.listNeedLists()
+    await b.saveMonthPlan({ month: '2026-12', savingsTarget: 0, spendingLimit: 0, incomes: [], categoryLimits: [] })
+    await b.saveWeddingItem({ name: 'Bolo', price: 1000, bought: false, sortOrder: 0 })
+    await b.saveNeedItem({ listId: list.id, name: 'Mesa', price: null, requestedBy: bMe.id, boughtAt: null })
+    await eventually(() => ['month_plans', 'wedding_items', 'need_items'].every((t) => seen.has(t)))
+    off()
+  })
+})

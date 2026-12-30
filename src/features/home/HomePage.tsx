@@ -27,7 +27,7 @@ export function HomePage() {
   const reserved = balances ? balances.total - balances.free : 0
 
   return (
-    <>
+    <div className={s.home} data-wide>
       <div className={s.top}>
         <p className={s.hello}>
           Olá,
@@ -63,7 +63,8 @@ export function HomePage() {
         )}
       </section>
 
-      <section className={s.section} aria-labelledby="mes">
+      <div className={s.monthArea}>
+        <section className={s.section} aria-labelledby="mes">
         <div className={s.sectionHead}>
           <h2 id="mes">
             {capitalize(monthLabel(month))}
@@ -104,9 +105,10 @@ export function HomePage() {
         )}
       </section>
 
-      <NeedsCard />
+        <NeedsCard />
+      </div>
 
-      <section className={s.section} aria-labelledby="metas">
+      <section className={`${s.section} ${s.goalsArea}`} aria-labelledby="metas">
         <div className={s.sectionHead}>
           <h2 id="metas">Metas</h2>
           <Link to="/metas" className={s.more}>
@@ -135,7 +137,7 @@ export function HomePage() {
         </div>
       </section>
 
-      <section className={s.section} aria-labelledby="recentes">
+      <section className={`${s.section} ${s.recentArea}`} aria-labelledby="recentes">
         <div className={s.sectionHead}>
           <h2 id="recentes">Últimas movimentações</h2>
           <Link to="/historico" className={s.more}>
@@ -150,7 +152,7 @@ export function HomePage() {
           txs?.slice(0, 5).map((t) => <TransactionRow key={t.id} tx={t} />)
         )}
       </section>
-    </>
+    </div>
   )
 }
 

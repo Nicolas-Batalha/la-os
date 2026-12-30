@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, test } from 'vitest'
 import { RepoError } from '../repository'
-import { resetEmulators, testRepo } from './testing'
+import { eventually, resetEmulators, testRepo } from './testing'
 
 beforeEach(() => resetEmulators())
 
@@ -99,5 +99,45 @@ describe('FirebaseRepo auth', () => {
 
   test('weak password', async () => {
     await expect(testRepo().signUp(email(), '123')).rejects.toMatchObject({ code: 'weak_password' })
+  })
+})
+
+describe('FirebaseRepo session', () => {
+  test('signed-in user without couple gets null me and couple', async () => {
+    const repo = testRepo()
+    await repo.signUp(email(), 'secret1')
+    expect(await repo.getMe()).toBeNull()
+    expect(await repo.getCouple()).toBeNull()
+    expect(await repo.listMembers()).toEqual([])
+    const err = await repo.listGoals().catch((e) => e)
+    expect(err).toBeInstanceOf(RepoError)
+    expect(err.code).toBe('unknown')
+  })
+
+  test('getSessionUserId waits for auth to be ready', async () => {
+    const device = `reload-${Date.now()}`
+    const first = testRepo(device)
+    await first.signUp(email(), 'secret1')
+    const uid = await first.getSessionUserId()
+    const reloaded = testRepo(device)
+    expect(await reloaded.getSessionUserId()).toBe(uid)
+  })
+
+  test('onAuthChange fires on sign in and sign out', async () => {
+    const repo = testRepo()
+    const seen: (string | null)[] = []
+    const off = repo.onAuthChange((u) => seen.push(u))
+    await repo.signUp(email(), 'secret1')
+    await repo.signOut()
+    await eventually(() => seen.filter((u) => u === null).length >= 1 && seen.some((u) => u !== null))
+    off()
+    expect(seen.at(-1)).toBeNull()
+  })
+
+  test('signOut clears cached member', async () => {
+    const { repo } = await coupleWithOne()
+    expect(await repo.getMe()).not.toBeNull()
+    await repo.signOut()
+    expect(await repo.getMe()).toBeNull()
   })
 })

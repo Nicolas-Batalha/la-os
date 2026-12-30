@@ -19,5 +19,5 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["vite.config.ts", "api/preview.ts"]
+  "include": ["vite.config.ts", "vitest.firebase.config.ts", "api/preview.ts"]
 }

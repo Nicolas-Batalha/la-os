@@ -1,3 +1,4 @@
+/// <reference types="node" />
 import { readFileSync } from 'node:fs'
 import {
   assertFails, assertSucceeds, initializeTestEnvironment, type RulesTestEnvironment,
@@ -19,12 +20,14 @@ afterAll(() => env.cleanup())
 beforeEach(() => env.clearFirestore())
 
 const now = () => Timestamp.now()
-const db = (uid: string): Firestore => env.authenticatedContext(uid).firestore()
+// The test context hands out the compat Firestore; the modular functions accept it at runtime.
+const asModular = (f: unknown) => f as Firestore
+const db = (uid: string): Firestore => asModular(env.authenticatedContext(uid).firestore())
 
 /** Writes a couple and its members directly, bypassing the rules. */
 async function seedCouple(coupleId: string, uids: string[], code = 'ABC234') {
   await env.withSecurityRulesDisabled(async (ctx) => {
-    const d = ctx.firestore()
+    const d = asModular(ctx.firestore())
     await setDoc(doc(d, 'couples', coupleId), { name: 'Nós', inviteCode: code, memberIds: uids, createdAt: now() })
     await setDoc(doc(d, 'invites', code), { coupleId })
     for (const u of uids) await setDoc(doc(d, 'members', u), { coupleId, name: u, color: '#C6F432', createdAt: now() })
@@ -125,7 +128,7 @@ describe('couple data is private', () => {
     await seedCouple('c1', ['ana'], 'ABC234')
     await seedCouple('c2', ['caio'], 'XYZ789')
     await env.withSecurityRulesDisabled((ctx) =>
-      setDoc(doc(ctx.firestore(), 'couples', 'c2', 'goals', 'g2'), { name: 'Carro', icon: 'car', target: 0, deadline: null, sortOrder: 0 }))
+      setDoc(doc(asModular(ctx.firestore()), 'couples', 'c2', 'goals', 'g2'), { name: 'Carro', icon: 'car', target: 0, deadline: null, sortOrder: 0 }))
     await assertFails(setDoc(doc(db('ana'), 'couples', 'c1', 'transactions', 't1'), tx({ goalId: 'g2' })))
   })
 
@@ -159,7 +162,7 @@ describe('field validation', () => {
   })
   test('non-http url is denied', async () => {
     await env.withSecurityRulesDisabled((ctx) =>
-      setDoc(doc(ctx.firestore(), 'couples', 'c1', 'needLists', 'l1'), { name: 'Casa', icon: 'house', categoryId: null, sortOrder: 0 }))
+      setDoc(doc(asModular(ctx.firestore()), 'couples', 'c1', 'needLists', 'l1'), { name: 'Casa', icon: 'house', categoryId: null, sortOrder: 0 }))
     const item = (url: string) => ({
       listId: 'l1', name: 'Sofá', price: null, requestedBy: 'ana', url, imageUrl: null, boughtAt: null, createdAt: now(),
     })

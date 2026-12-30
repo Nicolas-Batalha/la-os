@@ -15,12 +15,11 @@ test('Gastos shows the month by category with links to each category', async () 
   expect(link.getAttribute('href')).toMatch(new RegExp(`^/gastos/${mercado.id}`))
 })
 
-test('nav has Gastos and Mês but not Histórico; "Ver todas" opens Histórico', async () => {
+test('nav has Gastos and Mês; "Ver todas" opens Histórico', async () => {
   render(<App repo={new MemoryRepo('demo')} initialPath="/gastos" />)
   const nav = await screen.findByRole('navigation', { name: 'Principal' })
   expect(within(nav).getByRole('link', { name: 'Gastos' })).toBeInTheDocument()
   expect(within(nav).getByRole('link', { name: 'Mês' })).toBeInTheDocument()
-  expect(within(nav).queryByRole('link', { name: 'Histórico' })).toBeNull()
   await userEvent.click(screen.getByRole('link', { name: 'Ver todas' }))
   expect(await screen.findByRole('heading', { name: 'Histórico' })).toBeInTheDocument()
 })

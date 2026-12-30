@@ -58,7 +58,8 @@ vi.setConfig({ testTimeout: 15000 })
 
 test('Home shows a Precisamos card with pending count and estimate', async () => {
   render(<App repo={new MemoryRepo('demo')} initialPath="/" />)
-  const card = await screen.findByRole('link', { name: /Precisamos/ })
+  // The nav also links to Precisamos (side menu on a computer); the card lives in the page.
+  const card = await within(await screen.findByRole('main')).findByRole('link', { name: /Precisamos/ })
   expect(card).toHaveTextContent('3 itens')
   expect(card).toHaveTextContent('~R$ 300,00')
 })

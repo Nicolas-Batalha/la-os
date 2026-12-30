@@ -38,6 +38,7 @@ export default defineConfig({
         manualChunks(id: string) {
           if (!id.includes('node_modules')) return undefined
           if (id.includes('@supabase')) return 'supabase'
+          if (id.includes('firebase')) return 'firebase'
           if (id.includes('gsap')) return 'gsap'
           if (/[\\/](react|react-dom|scheduler|react-router|@tanstack)[\\/]/.test(id)) return 'react'
           return undefined
@@ -49,5 +50,7 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
     css: false,
+    // Firebase emulator tests run with `npm run test:firebase`.
+    exclude: ['**/node_modules/**', '**/dist/**', '**/*.fb.test.ts'],
   },
 })

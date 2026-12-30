@@ -24,6 +24,8 @@ export function AuthPage() {
       await repo.signInWithGoogle()
     } catch (err) {
       setGoogleError(errorMessage(err))
+    } finally {
+      // A closed popup returns without a session: the buttons must work again.
       setBusy(false)
     }
   }

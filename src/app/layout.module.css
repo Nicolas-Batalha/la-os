@@ -99,18 +99,16 @@
 
 /* Computer: the same nav becomes a fixed side menu and the content uses the width. */
 @media (min-width: 1024px) {
+  /* The column is centred with padding, so each screen keeps its own margins. */
   .app {
     --side-w: 240px;
+    --col: 720px;
     max-width: none;
     margin: 0 0 0 var(--side-w);
-    padding: var(--s-7) var(--s-7) var(--s-7);
+    padding: var(--s-7) max(var(--s-7), (100vw - var(--side-w) - var(--col)) / 2);
   }
-  .app > :global(*) {
-    max-width: 720px;
-    margin-inline: auto;
-  }
-  .app > :global([data-wide]) {
-    max-width: 1080px;
+  .app:has(> [data-wide]) {
+    --col: 1080px;
   }
   .nav {
     left: 0;
@@ -169,7 +167,9 @@
     gap: var(--s-2);
     justify-content: center;
     box-shadow: none;
+    font-size: var(--t-14);
     font-weight: 700;
+    white-space: nowrap;
   }
   .add:hover {
     filter: brightness(1.06);

@@ -1,0 +1,191 @@
+rules_version = '2';
+
+// Juntinhos: each couple sees and changes only its own data; at most two members per couple.
+// Reads check the member document as it is; writes use getAfter so the batch that creates a
+// couple can write the member and the starter items together.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ───────────── helpers ─────────────
+    function signedIn() { return request.auth != null; }
+    function uid() { return request.auth.uid; }
+    function memberDoc(u) { return /databases/$(database)/documents/members/$(u); }
+    function coupleDoc(c) { return /databases/$(database)/documents/couples/$(c); }
+    function inviteDoc(code) { return /databases/$(database)/documents/invites/$(code); }
+    function inCouple(c, sub, id) { return /databases/$(database)/documents/couples/$(c)/$(sub)/$(id); }
+
+    function readerIn(c) {
+      return signedIn() && exists(memberDoc(uid())) && get(memberDoc(uid())).data.coupleId == c;
+    }
+    function writerIn(c) {
+      return signedIn() && existsAfter(memberDoc(uid())) && getAfter(memberDoc(uid())).data.coupleId == c;
+    }
+    function isMemberOf(m, c) {
+      return m is string && existsAfter(memberDoc(m)) && getAfter(memberDoc(m)).data.coupleId == c;
+    }
+    function refOrNull(v, c, sub) {
+      return v == null || (v is string && existsAfter(inCouple(c, sub, v)));
+    }
+
+    function text(v, min, max) { return v is string && v.size() >= min && v.size() <= max; }
+    function cents(v) { return v is int && v >= 0; }
+    function hexColor(v) { return v is string && v.matches('^#[0-9A-Fa-f]{6}$'); }
+    function urlOrNull(v) { return v == null || (v is string && v.size() <= 2000 && v.matches('^https?://.*')); }
+    function goalIcon(v) { return v in ['house', 'car', 'license', 'sofa', 'rings', 'plane', 'piggy']; }
+    function categoryIcon(v) {
+      return v in ['cart', 'food', 'bolt', 'house', 'bus', 'fuel', 'health', 'pet', 'shirt', 'party', 'gift', 'book', 'phone', 'makeup', 'dots'];
+    }
+    function keepsCreatedAt() {
+      return request.method == 'create' ? request.resource.data.createdAt is timestamp
+        : request.resource.data.createdAt == resource.data.createdAt;
+    }
+
+    // ───────────── members ─────────────
+    match /members/{u} {
+      allow get: if signedIn() && (u == uid() || readerIn(resource.data.coupleId));
+      allow list: if readerIn(resource.data.coupleId);
+      allow create: if signedIn() && u == uid() && validMember(request.resource.data)
+        && (creating(request.resource.data) || joining(request.resource.data));
+      allow update: if signedIn() && u == uid()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'color'])
+        && validMember(request.resource.data);
+      allow delete: if false;
+
+      function validMember(d) {
+        return d.keys().hasOnly(['coupleId', 'name', 'color', 'createdAt', 'inviteCode'])
+          && d.coupleId is string && text(d.name, 1, 40) && hexColor(d.color) && d.createdAt is timestamp;
+      }
+      function creating(d) {
+        return !('inviteCode' in d) && !exists(coupleDoc(d.coupleId))
+          && getAfter(coupleDoc(d.coupleId)).data.memberIds == [uid()];
+      }
+      function joining(d) {
+        return 'inviteCode' in d && d.inviteCode is string && exists(inviteDoc(d.inviteCode))
+          && get(inviteDoc(d.inviteCode)).data.coupleId == d.coupleId
+          && uid() in getAfter(coupleDoc(d.coupleId)).data.memberIds;
+      }
+    }
+
+    // ───────────── invites ─────────────
+    match /invites/{code} {
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if signedIn() && request.resource.data.keys().hasOnly(['coupleId'])
+        && request.resource.data.coupleId is string
+        && !exists(coupleDoc(request.resource.data.coupleId))
+        && getAfter(coupleDoc(request.resource.data.coupleId)).data.inviteCode == code
+        && getAfter(coupleDoc(request.resource.data.coupleId)).data.memberIds == [uid()];
+      allow update, delete: if false;
+    }
+
+    // ───────────── couples ─────────────
+    match /couples/{c} {
+      allow read: if readerIn(c);
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['name', 'inviteCode', 'memberIds', 'createdAt'])
+        && text(request.resource.data.name, 1, 60)
+        && request.resource.data.inviteCode is string
+        && request.resource.data.inviteCode.matches('^[A-HJ-NP-Z2-9]{6}$')
+        && request.resource.data.memberIds == [uid()]
+        && request.resource.data.createdAt is timestamp
+        && !exists(memberDoc(uid()))
+        && getAfter(memberDoc(uid())).data.coupleId == c
+        && getAfter(inviteDoc(request.resource.data.inviteCode)).data.coupleId == c;
+      allow update: if renaming() || joiningCouple();
+      allow delete: if false;
+
+      function renaming() {
+        return readerIn(c) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name'])
+          && text(request.resource.data.name, 1, 60);
+      }
+      function joiningCouple() {
+        return signedIn() && !exists(memberDoc(uid()))
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberIds'])
+          && request.resource.data.memberIds.size() == resource.data.memberIds.size() + 1
+          && request.resource.data.memberIds.size() <= 2
+          && request.resource.data.memberIds.toSet().difference(resource.data.memberIds.toSet()) == [uid()].toSet()
+          && getAfter(memberDoc(uid())).data.coupleId == c;
+      }
+
+      match /goals/{id} {
+        allow read: if readerIn(c);
+        allow delete: if writerIn(c);
+        allow create, update: if writerIn(c) && valid(request.resource.data);
+        function valid(d) {
+          return d.keys().hasOnly(['name', 'icon', 'target', 'deadline', 'sortOrder'])
+            && text(d.name, 1, 40) && goalIcon(d.icon) && cents(d.target) && d.sortOrder is int
+            && (d.deadline == null || (d.deadline is string && d.deadline.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')));
+        }
+      }
+
+      match /categories/{id} {
+        allow read: if readerIn(c);
+        allow delete: if writerIn(c);
+        allow create, update: if writerIn(c) && valid(request.resource.data);
+        function valid(d) {
+          return d.keys().hasOnly(['name', 'icon', 'color', 'sortOrder'])
+            && text(d.name, 1, 30) && categoryIcon(d.icon) && (d.color == null || hexColor(d.color)) && d.sortOrder is int;
+        }
+      }
+
+      match /transactions/{id} {
+        allow read: if readerIn(c);
+        allow delete: if writerIn(c);
+        allow create, update: if writerIn(c) && valid(request.resource.data) && keepsCreatedAt();
+        function valid(d) {
+          return d.keys().hasOnly(['type', 'amount', 'categoryId', 'goalId', 'memberId', 'date', 'note', 'isContribution', 'createdAt'])
+            && d.type in ['deposit', 'expense', 'goal_in', 'goal_out']
+            && d.amount is int && d.amount > 0
+            && d.date is string && d.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+            && (d.note == null || text(d.note, 0, 140))
+            && d.isContribution is bool
+            && isMemberOf(d.memberId, c) && refOrNull(d.goalId, c, 'goals') && refOrNull(d.categoryId, c, 'categories');
+        }
+      }
+
+      match /monthPlans/{month} {
+        allow read: if readerIn(c);
+        allow delete: if writerIn(c);
+        allow create, update: if writerIn(c) && valid(request.resource.data);
+        function valid(d) {
+          return d.keys().hasOnly(['month', 'savingsTarget', 'spendingLimit', 'incomes', 'categoryLimits'])
+            && d.month == month && month.matches('^[0-9]{4}-[0-9]{2}$')
+            && cents(d.savingsTarget) && cents(d.spendingLimit) && d.incomes is list && d.categoryLimits is list;
+        }
+      }
+
+      match /weddingItems/{id} {
+        allow read: if readerIn(c);
+        allow delete: if writerIn(c);
+        allow create, update: if writerIn(c) && valid(request.resource.data);
+        function valid(d) {
+          return d.keys().hasOnly(['name', 'price', 'bought', 'sortOrder'])
+            && text(d.name, 1, 60) && cents(d.price) && d.bought is bool && d.sortOrder is int;
+        }
+      }
+
+      match /needLists/{id} {
+        allow read: if readerIn(c);
+        allow delete: if writerIn(c);
+        allow create, update: if writerIn(c) && valid(request.resource.data);
+        function valid(d) {
+          return d.keys().hasOnly(['name', 'icon', 'categoryId', 'sortOrder'])
+            && text(d.name, 1, 40) && categoryIcon(d.icon) && d.sortOrder is int && refOrNull(d.categoryId, c, 'categories');
+        }
+      }
+
+      match /needItems/{id} {
+        allow read: if readerIn(c);
+        allow delete: if writerIn(c);
+        allow create, update: if writerIn(c) && valid(request.resource.data) && keepsCreatedAt();
+        function valid(d) {
+          return d.keys().hasOnly(['listId', 'name', 'price', 'requestedBy', 'url', 'imageUrl', 'boughtAt', 'createdAt'])
+            && d.listId is string && existsAfter(inCouple(c, 'needLists', d.listId))
+            && text(d.name, 1, 60) && (d.price == null || cents(d.price))
+            && isMemberOf(d.requestedBy, c) && urlOrNull(d.url) && urlOrNull(d.imageUrl)
+            && (d.boughtAt == null || d.boughtAt is timestamp);
+        }
+      }
+    }
+  }
+}

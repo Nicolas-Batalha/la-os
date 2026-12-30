@@ -49,5 +49,7 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
     css: false,
+    // Firebase emulator tests run with `npm run test:firebase`.
+    exclude: ['**/node_modules/**', '**/dist/**', '**/*.fb.test.ts'],
   },
 })

@@ -40,7 +40,7 @@ export interface Repository {
   signIn(email: string, password: string): Promise<void>
   /** needsConfirmation: account created but the e-mail link must be clicked before signing in. */
   signUp(email: string, password: string): Promise<{ needsConfirmation: boolean }>
-  /** Leaves the page for Google's consent screen; the session arrives when the browser returns. */
+  /** Opens Google's consent screen (popup on Firebase, redirect on Supabase); the session arrives through onAuthChange. */
   signInWithGoogle(): Promise<void>
   signOut(): Promise<void>
 

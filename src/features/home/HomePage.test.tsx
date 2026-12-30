@@ -27,3 +27,9 @@ test('negative free balance shows a warning', async () => {
   render(<App repo={repo} initialPath="/" />)
   expect(await screen.findByText(/Os gastos passaram do saldo livre/)).toBeInTheDocument()
 })
+
+test('Início asks the shell for the wide desktop column', async () => {
+  render(<App repo={new MemoryRepo('demo')} initialPath="/" />)
+  await screen.findByText('Pode gastar')
+  expect(document.querySelector('main > [data-wide]')).not.toBeNull()
+})

@@ -51,3 +51,20 @@
   margin: calc(var(--s-3) * -1) calc(var(--s-5) * -1) 0;
   padding: var(--s-3) var(--s-5) 0;
 }
+
+/* Computer: a centred dialog instead of a sheet rising from the bottom. */
+@media (min-width: 1024px) {
+  .backdrop {
+    align-items: center;
+    padding: var(--s-6);
+  }
+  .panel {
+    max-width: 560px;
+    max-height: calc(100dvh - 2 * var(--s-6));
+    border-radius: var(--r-lg);
+    padding: var(--s-5) var(--s-6) var(--s-6);
+  }
+  .grip {
+    display: none;
+  }
+}

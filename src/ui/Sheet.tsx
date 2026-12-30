@@ -12,9 +12,12 @@ interface Props {
   children: ReactNode
 }
 
+/** From this width the sheet is a centred dialog (Sheet.module.css uses the same breakpoint). */
+const wide = () => typeof window !== 'undefined' && window.matchMedia?.('(min-width: 1024px)').matches === true
+
 const FOCUSABLE = 'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
 
-/** Bottom sheet: slides up with GSAP, closes on backdrop, Esc or the close button, keeps focus inside. */
+/** Bottom sheet on phones, centred dialog on a computer: slides up with GSAP, closes on backdrop, Esc or the close button, keeps focus inside. */
 export function Sheet({ open, onClose, title, children }: Props) {
   const [mounted, setMounted] = useState(open)
   const backdrop = useRef<HTMLDivElement>(null)
@@ -36,7 +39,8 @@ export function Sheet({ open, onClose, title, children }: Props) {
       first?.focus({ preventScroll: true })
       if (!reducedMotion()) {
         gsap.fromTo(b, { opacity: 0 }, { opacity: 1, duration: 0.25 })
-        gsap.fromTo(p, { yPercent: 100 }, { yPercent: 0, duration: 0.45, ease: ease.out })
+        if (wide()) gsap.fromTo(p, { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: ease.out })
+        else gsap.fromTo(p, { yPercent: 100 }, { yPercent: 0, duration: 0.45, ease: ease.out })
       }
       return
     }
@@ -46,7 +50,8 @@ export function Sheet({ open, onClose, title, children }: Props) {
     }
     if (reducedMotion()) return done()
     gsap.to(b, { opacity: 0, duration: 0.2 })
-    gsap.to(p, { yPercent: 100, duration: 0.3, ease: ease.inOut, onComplete: done })
+    if (wide()) gsap.to(p, { y: 16, opacity: 0, duration: 0.2, ease: ease.inOut, onComplete: done })
+    else gsap.to(p, { yPercent: 100, duration: 0.3, ease: ease.inOut, onComplete: done })
   }, [open, mounted])
 
   useEffect(() => {
@@ -89,7 +94,7 @@ export function Sheet({ open, onClose, title, children }: Props) {
 
   // Swipe the grip/header down to close, like native sheets.
   const onPointerDown = (e: React.PointerEvent) => {
-    if ((e.target as HTMLElement).closest('button')) return
+    if (wide() || (e.target as HTMLElement).closest('button')) return
     drag.current = { y: e.clientY, dy: 0 }
     ;(e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId)
   }

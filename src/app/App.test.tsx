@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expect, test } from 'vitest'
 import { MemoryRepo } from '../data/memoryRepo'
@@ -28,4 +28,18 @@ test('creating a couple opens the app', async () => {
   await userEvent.type(screen.getByLabelText('Nome do espaço'), 'Nós')
   await userEvent.click(screen.getByRole('button', { name: 'Criar espaço' }))
   expect(await screen.findByRole('navigation', { name: 'Principal' })).toBeInTheDocument()
+})
+
+test('the main navigation also reaches Precisamos, Histórico and Ajustes, with one add button', async () => {
+  const repo = new MemoryRepo()
+  await repo.signUp('a@x.com', 'secret1')
+  render(<App repo={repo} initialPath="/" />)
+  await userEvent.type(await screen.findByLabelText('Seu nome'), 'Ana')
+  await userEvent.type(screen.getByLabelText('Nome do espaço'), 'Nós')
+  await userEvent.click(screen.getByRole('button', { name: 'Criar espaço' }))
+  const nav = await screen.findByRole('navigation', { name: 'Principal' })
+  for (const name of ['Início', 'Metas', 'Gastos', 'Mês', 'Precisamos', 'Histórico', 'Ajustes']) {
+    expect(within(nav).getByRole('link', { name })).toBeInTheDocument()
+  }
+  expect(screen.getAllByRole('button', { name: 'Nova movimentação' })).toHaveLength(1)
 })

@@ -89,3 +89,96 @@
 :global(html[data-kb='open']) .nav {
   display: none;
 }
+
+/* Side-menu parts stay out of the phone bar. */
+.brand,
+.extra,
+.addLabel {
+  display: none;
+}
+
+/* Computer: the same nav becomes a fixed side menu and the content uses the width. */
+@media (min-width: 1024px) {
+  .app {
+    --side-w: 240px;
+    max-width: none;
+    margin: 0 0 0 var(--side-w);
+    padding: var(--s-7) var(--s-7) var(--s-7);
+  }
+  .app > :global(*) {
+    max-width: 720px;
+    margin-inline: auto;
+  }
+  .app > :global([data-wide]) {
+    max-width: 1080px;
+  }
+  .nav {
+    left: 0;
+    top: 0;
+    bottom: 0;
+    transform: none;
+    width: 240px;
+    max-width: none;
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--s-1);
+    padding: var(--s-6) var(--s-4);
+    border-top: 0;
+    border-right: 1px solid var(--c-line);
+    background: var(--c-bg);
+    backdrop-filter: none;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    padding: 0 var(--s-3) var(--s-5);
+    font-family: var(--f-display);
+    font-size: var(--t-20);
+    font-weight: 700;
+  }
+  .link,
+  .extra {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    padding: var(--s-3);
+    border-radius: var(--r-sm);
+    font-size: var(--t-16);
+  }
+  .link:hover {
+    background: var(--c-surface);
+    color: var(--c-text);
+  }
+  .link[aria-current='page'] {
+    background: var(--c-surface);
+  }
+  .link:not(.extra) + .extra {
+    margin-top: var(--s-4);
+  }
+  .add {
+    order: 1;
+    justify-self: auto;
+    width: auto;
+    height: 48px;
+    margin: var(--s-4) 0 0;
+    padding: 0 var(--s-4);
+    display: flex;
+    gap: var(--s-2);
+    justify-content: center;
+    box-shadow: none;
+    font-weight: 700;
+  }
+  .add:hover {
+    filter: brightness(1.06);
+  }
+  .add svg {
+    width: 20px;
+    height: 20px;
+  }
+  .addLabel {
+    display: inline;
+  }
+}

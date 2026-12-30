@@ -4,7 +4,8 @@ import {
   signInWithEmailAndPassword, signInWithPopup, signOut, type Auth,
 } from 'firebase/auth'
 import {
-  collection, connectFirestoreEmulator, doc, getDoc, getDocs, getFirestore, query, updateDoc, where, type DocumentData, type Firestore,
+  collection, connectFirestoreEmulator, deleteDoc, doc, getDoc, getDocs, getFirestore, query, serverTimestamp, setDoc, Timestamp,
+  updateDoc, where, writeBatch, type DocumentData, type Firestore, type WriteBatch,
 } from 'firebase/firestore'
 import type { Member } from '../../domain/types'
 import {
@@ -13,7 +14,9 @@ import {
 } from '../repository'
 import type { FirebaseConfig } from './config'
 import { createCoupleBatch, joinCoupleBatch } from './couple'
-import { toCategory, toCouple, toGoal, toMember, toNeedList } from './mappers'
+import {
+  toCategory, toCouple, toGoal, toMember, toMonthPlan, toNeedItem, toNeedList, toTransaction, toWeddingItem,
+} from './mappers'
 
 type Options = {
   /** Separate apps have separate sign-ins: tests use one per "device". */
@@ -36,9 +39,8 @@ function authFail(e: unknown): never {
 
 const bySortOrder = (a: { sortOrder: number }, b: { sortOrder: number }) => a.sortOrder - b.sortOrder
 
-const notYet = (): never => {
-  throw new RepoError('unknown', 'not implemented')
-}
+/** Firestore's limit of writes per batch. */
+const MAX_BATCH = 500
 
 /** Repository on Firestore + Firebase Auth; security comes from firestore.rules. */
 export class FirebaseRepo implements Repository {
@@ -157,28 +159,124 @@ export class FirebaseRepo implements Repository {
   async listGoals() {
     return (await this.list('goals', toGoal)).sort(bySortOrder)
   }
-  async saveGoal(_g: GoalInput) { return notYet() }
-  async deleteGoal(_id: string) { return notYet() }
+  async saveGoal(g: GoalInput) {
+    return this.save('goals', g.id, { name: g.name, icon: g.icon, target: g.target, deadline: g.deadline, sortOrder: g.sortOrder }, toGoal)
+  }
+  async deleteGoal(id: string) {
+    // Its money returns to the free balance: contributions lose the link.
+    await this.cascade('goals', id, [{ sub: 'transactions', field: 'goalId', action: 'unlink' }])
+  }
   async listCategories() {
     return (await this.list('categories', toCategory)).sort(bySortOrder)
   }
-  async saveCategory(_c: CategoryInput) { return notYet() }
-  async deleteCategory(_id: string) { return notYet() }
-  async listTransactions() { return notYet() }
-  async saveTransaction(_t: TransactionInput) { return notYet() }
-  async deleteTransaction(_id: string) { return notYet() }
-  async getMonthPlan(_month: string) { return notYet() }
-  async saveMonthPlan(_p: MonthPlanInput) { return notYet() }
-  async listWeddingItems() { return notYet() }
-  async saveWeddingItem(_w: WeddingItemInput) { return notYet() }
-  async deleteWeddingItem(_id: string) { return notYet() }
+  async saveCategory(k: CategoryInput) {
+    return this.save('categories', k.id, { name: k.name, icon: k.icon, color: k.color ?? null, sortOrder: k.sortOrder }, toCategory)
+  }
+  async deleteCategory(id: string) {
+    await this.cascade('categories', id, [
+      { sub: 'transactions', field: 'categoryId', action: 'unlink' },
+      { sub: 'needLists', field: 'categoryId', action: 'unlink' },
+    ])
+  }
+
+  async listTransactions() {
+    return (await this.list('transactions', toTransaction)).sort(
+      (a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt),
+    )
+  }
+  async saveTransaction(t: TransactionInput) {
+    const fields = {
+      type: t.type, amount: t.amount, categoryId: t.categoryId, goalId: t.goalId, memberId: t.memberId,
+      date: t.date, note: t.note, isContribution: t.isContribution,
+    }
+    return this.save('transactions', t.id, fields, toTransaction, true)
+  }
+  async deleteTransaction(id: string) {
+    await deleteDoc(doc(this.db, 'couples', await this.coupleId(), 'transactions', id))
+  }
+
+  async getMonthPlan(month: string) {
+    const c = await this.coupleId()
+    const snap = await getDoc(doc(this.db, 'couples', c, 'monthPlans', month))
+    return snap.exists() ? toMonthPlan(snap.id, c, snap.data()) : null
+  }
+  async saveMonthPlan(p: MonthPlanInput) {
+    const c = await this.coupleId()
+    const ref = doc(this.db, 'couples', c, 'monthPlans', p.month)
+    await setDoc(ref, {
+      month: p.month, savingsTarget: p.savingsTarget, spendingLimit: p.spendingLimit, incomes: p.incomes, categoryLimits: p.categoryLimits,
+    })
+    const snap = await getDoc(ref)
+    return toMonthPlan(snap.id, c, snap.data() ?? {})
+  }
+
+  async listWeddingItems() {
+    return (await this.list('weddingItems', toWeddingItem)).sort(bySortOrder)
+  }
+  async saveWeddingItem(w: WeddingItemInput) {
+    return this.save('weddingItems', w.id, { name: w.name, price: w.price, bought: w.bought, sortOrder: w.sortOrder }, toWeddingItem)
+  }
+  async deleteWeddingItem(id: string) {
+    await deleteDoc(doc(this.db, 'couples', await this.coupleId(), 'weddingItems', id))
+  }
+
   async listNeedLists() {
     return (await this.list('needLists', toNeedList)).sort(bySortOrder)
   }
-  async saveNeedList(_l: NeedListInput) { return notYet() }
-  async deleteNeedList(_id: string) { return notYet() }
-  async listNeedItems() { return notYet() }
-  async saveNeedItem(_i: NeedItemInput) { return notYet() }
-  async deleteNeedItem(_id: string) { return notYet() }
+  async saveNeedList(l: NeedListInput) {
+    return this.save('needLists', l.id, { name: l.name, icon: l.icon, categoryId: l.categoryId, sortOrder: l.sortOrder }, toNeedList)
+  }
+  async deleteNeedList(id: string) {
+    await this.cascade('needLists', id, [{ sub: 'needItems', field: 'listId', action: 'delete' }])
+  }
+  async listNeedItems() {
+    return (await this.list('needItems', toNeedItem)).sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+  }
+  async saveNeedItem(i: NeedItemInput) {
+    const fields = {
+      listId: i.listId, name: i.name, price: i.price, requestedBy: i.requestedBy, url: i.url ?? null, imageUrl: i.imageUrl ?? null,
+      boughtAt: i.boughtAt ? Timestamp.fromDate(new Date(i.boughtAt)) : null,
+    }
+    return this.save('needItems', i.id, fields, toNeedItem, true)
+  }
+  async deleteNeedItem(id: string) {
+    await deleteDoc(doc(this.db, 'couples', await this.coupleId(), 'needItems', id))
+  }
+
+  /**
+   * Creates (no id) or replaces (id) a document of the couple and reads it back.
+   * Docs with createdAt get it from the server once and keep it on later saves.
+   */
+  private async save<T>(
+    sub: string, id: string | undefined, fields: DocumentData, map: (id: string, c: string, d: DocumentData) => T, stamped = false,
+  ): Promise<T> {
+    const c = await this.coupleId()
+    const col = collection(this.db, 'couples', c, sub)
+    const ref = id ? doc(col, id) : doc(col)
+    if (!id) await setDoc(ref, stamped ? { ...fields, createdAt: serverTimestamp() } : fields)
+    else if (stamped) await updateDoc(ref, fields)
+    else await setDoc(ref, fields)
+    const snap = await getDoc(ref)
+    return map(snap.id, c, snap.data() ?? {})
+  }
+
+  /** Deletes a document and, in the same batches, unlinks or deletes the documents that point at it. */
+  private async cascade(sub: string, id: string, dependents: { sub: string; field: string; action: 'unlink' | 'delete' }[]) {
+    const c = await this.coupleId()
+    const writes: ((b: WriteBatch) => void)[] = []
+    for (const dep of dependents) {
+      const snap = await getDocs(query(collection(this.db, 'couples', c, dep.sub), where(dep.field, '==', id)))
+      for (const d of snap.docs) {
+        writes.push(dep.action === 'delete' ? (b) => b.delete(d.ref) : (b) => b.update(d.ref, { [dep.field]: null }))
+      }
+    }
+    writes.push((b) => b.delete(doc(this.db, 'couples', c, sub, id)))
+    for (let i = 0; i < writes.length; i += MAX_BATCH) {
+      const b = writeBatch(this.db)
+      writes.slice(i, i + MAX_BATCH).forEach((w) => w(b))
+      await b.commit()
+    }
+  }
+
   subscribe(_onChange: (table: Table) => void) { return () => {} }
 }

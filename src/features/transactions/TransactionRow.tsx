@@ -21,7 +21,7 @@ export function TransactionRow({ tx, showDate = true }: { tx: Transaction; showD
   return (
     <button type="button" className={s.row} onClick={() => sheet.open({ edit: tx })} aria-label={`${d.title}, ${formatBRL(tx.amount)}. Editar`}>
       <span className={s.badge}>
-        <Icon name={d.icon} size={22} style={{ color: d.tone === 'in' ? 'var(--c-lime)' : d.tone === 'move' ? 'var(--c-text-soft)' : 'var(--c-text)' }} />
+        <Icon name={d.icon} size={22} style={{ color: d.tone === 'in' ? 'var(--c-primary)' : d.tone === 'move' ? 'var(--c-text-soft)' : 'var(--c-text)' }} />
         {member && (
           <span className={s.who}>
             <Avatar member={member} size={16} />

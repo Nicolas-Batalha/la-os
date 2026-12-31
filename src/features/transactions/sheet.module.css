@@ -19,7 +19,7 @@
 .toggle input {
   width: 22px;
   height: 22px;
-  accent-color: var(--c-lime);
+  accent-color: var(--c-primary);
 }
 .actions {
   display: grid;

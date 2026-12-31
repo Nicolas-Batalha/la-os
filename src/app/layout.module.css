@@ -38,7 +38,7 @@
   font-weight: 600;
 }
 .link[aria-current='page'] {
-  color: var(--c-lime);
+  color: var(--c-primary);
 }
 .add {
   justify-self: center;
@@ -49,8 +49,8 @@
   border-radius: var(--r-pill);
   display: grid;
   place-items: center;
-  background: var(--c-lime);
-  color: var(--c-lime-ink);
+  background: var(--c-primary);
+  color: var(--c-on-primary);
   box-shadow: 0 0 0 6px var(--c-bg);
 }
 .add:active {

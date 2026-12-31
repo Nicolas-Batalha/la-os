@@ -43,7 +43,7 @@
   white-space: nowrap;
 }
 .in {
-  color: var(--c-lime);
+  color: var(--c-primary);
 }
 .out {
   color: var(--c-text);

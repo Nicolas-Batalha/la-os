@@ -17,7 +17,7 @@
 .link {
   border: 0;
   background: none;
-  color: var(--c-lime);
+  color: var(--c-primary);
   font-weight: 600;
   font-size: var(--t-14);
   padding: var(--s-2) 0;
@@ -119,5 +119,5 @@
 }
 .warn {
   font-size: var(--t-14);
-  color: var(--c-peach);
+  color: var(--c-coral);
 }

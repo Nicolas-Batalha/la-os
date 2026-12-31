@@ -152,7 +152,7 @@
   text-decoration: none;
 }
 .needs > svg:first-child {
-  color: var(--c-peach);
+  color: var(--c-coral);
 }
 .needs > svg:last-child {
   color: var(--c-text-soft);

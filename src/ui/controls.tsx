@@ -165,7 +165,7 @@ export function ChipGroup<T extends string>({
   )
 }
 
-export function ProgressBar({ ratio, color = 'var(--c-lime)', label }: { ratio: number; color?: string; label?: string }) {
+export function ProgressBar({ ratio, color = 'var(--c-lavender)', label }: { ratio: number; color?: string; label?: string }) {
   const fill = useRef<HTMLDivElement>(null)
   const v = clampRatio(ratio)
   useGSAP(

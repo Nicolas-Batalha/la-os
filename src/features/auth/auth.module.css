@@ -8,6 +8,8 @@
   gap: var(--s-6);
 }
 .brand {
+  align-self: flex-start;
+  text-decoration: none;
   display: flex;
   align-items: center;
   gap: var(--s-3);
@@ -38,8 +40,9 @@
   font-size: var(--t-14);
 }
 .google {
-  background: var(--c-text);
-  color: #1f1f1f;
+  background: var(--c-surface);
+  color: var(--c-text);
+  border: 1px solid var(--c-line);
 }
 .error {
   font-size: var(--t-14);

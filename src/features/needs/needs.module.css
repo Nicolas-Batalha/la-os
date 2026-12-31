@@ -11,8 +11,8 @@
   font-size: var(--t-14);
 }
 .pillMain {
-  background: var(--c-lime);
-  color: var(--c-lime-ink);
+  background: var(--c-primary);
+  color: var(--c-on-primary);
 }
 .pill:disabled {
   opacity: 0.4;
@@ -31,7 +31,7 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--c-lime);
+  color: var(--c-primary);
   font-weight: 600;
   font-size: var(--t-14);
 }
@@ -82,7 +82,7 @@
   background: transparent;
   display: grid;
   place-items: center;
-  color: var(--c-lime-ink);
+  color: var(--c-on-primary);
   position: relative;
 }
 .check::after {
@@ -91,8 +91,8 @@
   inset: -8px;
 }
 .bought .check {
-  background: var(--c-lime);
-  border-color: var(--c-lime);
+  background: var(--c-primary);
+  border-color: var(--c-primary);
 }
 .itemName {
   flex: 1;
@@ -188,7 +188,7 @@
   place-items: center;
 }
 .listIcon[aria-expanded='true'] {
-  color: var(--c-lime);
+  color: var(--c-primary);
 }
 .listInput {
   flex: 1;

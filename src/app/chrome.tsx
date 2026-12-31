@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link, NavLink } from 'react-router'
 import { Icon, type IconName } from '../ui/Icon'
+import { Logo } from '../ui/Logo'
 import { useTxSheet } from '../features/transactions/TxSheetContext'
 import s from './layout.module.css'
 
@@ -27,8 +28,7 @@ export function BottomNav() {
   return (
     <nav className={s.nav} aria-label="Principal">
       <span className={s.brand} aria-hidden>
-        <img src="/icon.svg" width={28} height={28} alt="" />
-        Juntinhos
+        <Logo size={26} />
       </span>
       {link(items[0])}
       {link(items[1])}

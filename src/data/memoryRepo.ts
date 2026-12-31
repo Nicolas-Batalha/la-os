@@ -79,7 +79,7 @@ export class MemoryRepo implements Repository {
     return { needsConfirmation: false }
   }
   async signInWithGoogle() {
-    const email = 'google@juntinhos.app'
+    const email = 'google@laco.app'
     let u = this.s.users.find((x) => x.email === email)
     if (!u) {
       u = { id: uid('u'), email, password: '' }
@@ -114,7 +114,7 @@ export class MemoryRepo implements Repository {
     if (await this.getMe()) throw new RepoError('already_member')
     const c: Couple = { id: uid('c'), name: name.trim(), inviteCode: 'DEMO42' }
     this.s.couples.push(c)
-    this.s.members.push({ id: this.s.session, coupleId: c.id, name: memberName.trim(), color: '#C6F432' })
+    this.s.members.push({ id: this.s.session, coupleId: c.id, name: memberName.trim(), color: '#F0616D' })
     this.s.goals.push(...defaultGoals(c.id))
     this.s.categories.push(...defaultCategories(c.id))
     this.s.needLists.push(...defaultNeedLists(c.id))
@@ -126,7 +126,7 @@ export class MemoryRepo implements Repository {
     const c = this.s.couples.find((x) => x.inviteCode === code.trim().toUpperCase())
     if (!c) throw new RepoError('invalid_code')
     if (this.s.members.filter((m) => m.coupleId === c.id).length >= 2) throw new RepoError('couple_full')
-    this.s.members.push({ id: this.s.session, coupleId: c.id, name: memberName.trim(), color: '#FFB38A' })
+    this.s.members.push({ id: this.s.session, coupleId: c.id, name: memberName.trim(), color: '#8B7BE8' })
     this.emit('members')
     return c
   }
@@ -286,12 +286,12 @@ function demoState(): State {
   const today = todayISO()
   const month = monthKey(today)
   const coupleId = 'c_demo'
-  s.users.push({ id: 'm_eu', email: 'demo@juntinhos.app', password: 'demo123' })
+  s.users.push({ id: 'm_eu', email: 'demo@laco.app', password: 'demo123' })
   s.session = 'm_eu'
   s.couples.push({ id: coupleId, name: 'Nós dois', inviteCode: 'DEMO42' })
   s.members.push(
-    { id: 'm_eu', coupleId, name: 'Nicolas', color: '#C6F432' },
-    { id: 'm_ela', coupleId, name: 'Amor', color: '#FFB38A' },
+    { id: 'm_eu', coupleId, name: 'Nicolas', color: '#F0616D' },
+    { id: 'm_ela', coupleId, name: 'Amor', color: '#8B7BE8' },
   )
   const goals = defaultGoals(coupleId)
   const [casa, carro, cnh, moveis, casamento] = goals

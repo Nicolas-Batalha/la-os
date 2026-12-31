@@ -31,7 +31,7 @@
 .pace {
   margin-top: var(--s-2);
   font-size: var(--t-14);
-  color: var(--c-lime);
+  color: var(--c-primary);
 }
 .iconBtn {
   width: 44px;
@@ -112,8 +112,8 @@
   place-items: center;
 }
 .icons button[aria-checked='true'] {
-  border-color: var(--c-lime);
-  color: var(--c-lime);
+  border-color: var(--c-primary);
+  color: var(--c-primary);
 }
 
 .wedTotals {
@@ -139,11 +139,11 @@
   background: transparent;
   display: grid;
   place-items: center;
-  color: var(--c-lime-ink);
+  color: var(--c-on-primary);
 }
 .check[aria-checked='true'] {
-  background: var(--c-lime);
-  border-color: var(--c-lime);
+  background: var(--c-primary);
+  border-color: var(--c-primary);
 }
 .bought {
   color: var(--c-text-soft);

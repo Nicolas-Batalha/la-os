@@ -30,7 +30,7 @@ describe('FirebaseRepo couples', () => {
     expect((await repo.listCategories()).map((k) => k.name)).toEqual(['Mercado', 'Contas da casa', 'Lazer', 'Transporte', 'Outros'])
     expect((await repo.listNeedLists()).map((l) => [l.name, l.icon])).toEqual([['Casa', 'house'], ['Maquiagem', 'makeup']])
     const me = await repo.getMe()
-    expect(me).toMatchObject({ coupleId: c.id, name: 'Ana', color: '#C6F432' })
+    expect(me).toMatchObject({ coupleId: c.id, name: 'Ana', color: '#F0616D' })
   })
 
   test('second member joins with lowercase code, third is rejected', async () => {
@@ -38,7 +38,7 @@ describe('FirebaseRepo couples', () => {
     const b = await joiner(` ${c.inviteCode.toLowerCase()} `)
     const joined = await b.join()
     expect(joined.id).toBe(c.id)
-    expect((await b.repo.getMe())?.color).toBe('#FFB38A')
+    expect((await b.repo.getMe())?.color).toBe('#8B7BE8')
     expect((await repo.listMembers()).map((m) => m.name).sort()).toEqual(['Ana', 'Bia'])
     const third = await joiner(c.inviteCode, 'Caio')
     await expect(third.join()).rejects.toMatchObject({ code: 'couple_full' })

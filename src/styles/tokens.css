@@ -1,17 +1,20 @@
 :root {
-  --c-bg: #0e100d;
-  --c-surface: #181b16;
-  --c-surface-2: #22261f;
-  --c-line: #2c3128;
-  --c-text: #f2f4ec;
-  --c-text-soft: #9aa391;
-  --c-lime: #c6f432;
-  --c-lime-ink: #1a2104;
-  --c-peach: #ffb38a;
-  --c-danger: #ff6b5e;
+  --c-bg: #fff7f5; /* blush */
+  --c-surface: #ffffff;
+  --c-surface-2: #fff1ee;
+  --c-line: #f1dfdb;
+  --c-ameixa: #2b1b2e;
+  --c-text: var(--c-ameixa);
+  --c-text-soft: #6f5b6c;
+  --c-primary: #c9384a; /* framboesa */
+  --c-on-primary: #ffffff;
+  --c-coral: #f0616d;
+  --c-lavender: #8b7be8;
+  --c-peach: #ffd9cf;
+  --c-danger: #b4232f;
 
-  --f-display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
-  --f-body: 'Figtree Variable', system-ui, sans-serif;
+  --f-display: 'Nunito', system-ui, sans-serif;
+  --f-body: 'Inter Variable', system-ui, sans-serif;
 
   --t-12: 0.75rem;
   --t-14: 0.875rem;

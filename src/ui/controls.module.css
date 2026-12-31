@@ -19,8 +19,8 @@
   cursor: default;
 }
 .primary {
-  background: var(--c-lime);
-  color: var(--c-lime-ink);
+  background: var(--c-primary);
+  color: var(--c-on-primary);
 }
 .secondary {
   background: var(--c-surface-2);
@@ -63,7 +63,7 @@
 }
 .input:focus {
   outline: none;
-  border-color: var(--c-lime);
+  border-color: var(--c-primary);
 }
 .input[aria-invalid='true'] {
   border-color: var(--c-danger);
@@ -88,7 +88,7 @@
   background: var(--c-bg);
 }
 .money:focus-within {
-  border-color: var(--c-lime);
+  border-color: var(--c-primary);
 }
 /* The big variant is the hero of the transaction sheet: bare text on an underline. */
 .moneyBig {
@@ -178,8 +178,8 @@
   font-weight: 600;
 }
 .chip[aria-checked='true'] {
-  border-color: var(--c-lime);
-  background: color-mix(in srgb, var(--c-lime) 12%, transparent);
+  border-color: var(--c-primary);
+  background: color-mix(in srgb, var(--c-primary) 12%, transparent);
 }
 
 .bar {

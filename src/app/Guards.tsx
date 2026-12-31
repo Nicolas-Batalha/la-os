@@ -1,7 +1,8 @@
 import { Suspense } from 'react'
-import { Navigate, Outlet } from 'react-router'
+import { Navigate, Outlet, useLocation } from 'react-router'
 import { useMe, useRealtimeSync } from '../data/queries'
 import { useAuth } from '../features/auth/AuthProvider'
+import { LandingPage } from '../features/landing/LandingPage'
 import { TxSheetProvider } from '../features/transactions/TxSheetContext'
 import { BottomNav, Splash } from './chrome'
 import s from './layout.module.css'
@@ -14,8 +15,11 @@ export function PublicOnly() {
 
 export function RequireAuth() {
   const { userId } = useAuth()
+  const { pathname } = useLocation()
   if (userId === undefined) return <Splash />
-  return userId ? <Outlet /> : <Navigate to="/entrar" replace />
+  if (userId) return <Outlet />
+  // The site's address is the public home page; any other screen asks to sign in.
+  return pathname === '/' ? <LandingPage /> : <Navigate to="/entrar" replace />
 }
 
 /** Signed in but not yet in a couple → onboarding; already in one → app. */

@@ -1,7 +1,9 @@
 import { useState, type FormEvent } from 'react'
+import { Link, useSearchParams } from 'react-router'
 import { errorMessage } from '../../data/errors'
 import { useRepo } from '../../data/RepoProvider'
 import { Button, Field, Segmented } from '../../ui/controls'
+import { Logo } from '../../ui/Logo'
 import { GoogleLogo } from './GoogleLogo'
 import s from './auth.module.css'
 
@@ -9,7 +11,8 @@ type Mode = 'signin' | 'signup'
 
 export function AuthPage() {
   const repo = useRepo()
-  const [mode, setMode] = useState<Mode>('signin')
+  const [params] = useSearchParams()
+  const [mode, setMode] = useState<Mode>(params.get('conta') === 'nova' ? 'signup' : 'signin')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -46,10 +49,9 @@ export function AuthPage() {
 
   return (
     <div className={s.page}>
-      <div className={s.brand}>
-        <img src="/icon.svg" width={36} height={36} alt="" />
-        Juntinhos
-      </div>
+      <Link to="/" className={s.brand} aria-label="laço, página inicial">
+        <Logo size={30} />
+      </Link>
       <div>
         <h1 className={s.hero}>O dinheiro de vocês dois, rumo aos mesmos sonhos.</h1>
         <p className={s.lead}>Uma conta conjunta para guardar para a casa, o carro e o casamento, e saber quanto ainda podem gastar no mês.</p>

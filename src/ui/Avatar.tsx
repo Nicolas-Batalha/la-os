@@ -9,7 +9,7 @@ export function Avatar({ member, size = 32 }: { member: Pick<Member, 'name' | 'c
         height: size,
         borderRadius: 999,
         background: member.color,
-        color: '#10130c',
+        color: '#ffffff',
         display: 'inline-grid',
         placeItems: 'center',
         fontFamily: 'var(--f-display)',

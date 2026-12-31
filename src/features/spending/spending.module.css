@@ -2,7 +2,7 @@
   text-decoration: none;
   font-size: var(--t-14);
   font-weight: 600;
-  color: var(--c-lime);
+  color: var(--c-primary);
   padding: var(--s-2) var(--s-3);
   border-radius: var(--r-pill);
   background: var(--c-surface);
@@ -54,7 +54,7 @@
   color: var(--c-danger);
 }
 .down {
-  color: var(--c-lime);
+  color: var(--c-primary);
 }
 .rows {
   list-style: none;
@@ -84,7 +84,7 @@
   border-radius: var(--r-pill);
   display: grid;
   place-items: center;
-  color: var(--c-lime-ink);
+  color: var(--c-on-primary);
 }
 .name {
   font-weight: 600;

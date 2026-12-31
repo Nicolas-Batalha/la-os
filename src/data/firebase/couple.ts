@@ -6,8 +6,8 @@ import { RepoError } from '../repository'
 import { toCouple } from './mappers'
 
 export const INVITE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
-const CREATOR_COLOR = '#C6F432'
-const JOINER_COLOR = '#FFB38A'
+const CREATOR_COLOR = '#F0616D'
+const JOINER_COLOR = '#8B7BE8'
 
 const STARTER_GOALS = [['Casa', 'house'], ['Carro', 'car'], ['Habilitação', 'license'], ['Móveis', 'sofa'], ['Casamento', 'rings']] as const
 const STARTER_CATEGORIES = [['Mercado', 'cart'], ['Contas da casa', 'bolt'], ['Lazer', 'party'], ['Transporte', 'bus'], ['Outros', 'dots']] as const

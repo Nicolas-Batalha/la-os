@@ -15,7 +15,7 @@ interface Props {
 }
 
 /** Progress ring; the fill sweeps in with GSAP when the ratio changes. */
-export function Ring({ ratio, size = 88, stroke = 8, color = 'var(--c-lime)', delay = 0, children, label }: Props) {
+export function Ring({ ratio, size = 88, stroke = 8, color = 'var(--c-primary)', delay = 0, children, label }: Props) {
   const r = (size - stroke) / 2
   const circ = 2 * Math.PI * r
   const value = clampRatio(ratio)

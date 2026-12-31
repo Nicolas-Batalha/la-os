@@ -11,7 +11,7 @@ import { colorOf } from '../palette'
 import { CategoryAppearance } from './CategoryAppearance'
 import s from './settings.module.css'
 
-const COLORS = ['#C6F432', '#FFB38A', '#8FD3FF', '#C9A7FF', '#F5E07A', '#FF8FB1']
+const COLORS = ['#F0616D', '#8B7BE8', '#C9384A', '#F59E5B', '#3FB5A3', '#5B9BEA']
 
 export function SettingsPage() {
   const repo = useRepo()

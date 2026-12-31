@@ -80,7 +80,7 @@ export function HomePage() {
               <span className={s.tileValue} style={{ color: (summary.remainingToSpend ?? 0) < 0 ? 'var(--c-danger)' : undefined }}>
                 {formatBRL(summary.remainingToSpend ?? 0)}
               </span>
-              <ProgressBar ratio={plan.spendingLimit ? summary.spent / plan.spendingLimit : 0} color="var(--c-peach)" label="Gasto do limite" />
+              <ProgressBar ratio={plan.spendingLimit ? summary.spent / plan.spendingLimit : 0} color="var(--c-coral)" label="Gasto do limite" />
               <span className={s.tileOf}>
                 {formatBRL(summary.spent)} gastos
               </span>

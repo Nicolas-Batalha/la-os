@@ -33,6 +33,6 @@ test('choosing icon and colour for a category', async () => {
   const dialog = await screen.findByRole('dialog', { name: 'Aparência' })
   await userEvent.click(within(dialog).getByRole('radio', { name: 'Pet' }))
   await userEvent.click(within(dialog).getByRole('radio', { name: 'Cor 3' }))
-  await waitFor(async () => expect((await repo.listCategories()).find((c) => c.name === 'Mercado')).toMatchObject({ icon: 'pet', color: '#8FD3FF' }))
-  await waitFor(() => expect(screen.getByRole('button', { name: 'Aparência de Mercado' })).toHaveStyle({ backgroundColor: 'rgb(143, 211, 255)' }))
+  await waitFor(async () => expect((await repo.listCategories()).find((c) => c.name === 'Mercado')).toMatchObject({ icon: 'pet', color: '#F59E5B' }))
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Aparência de Mercado' })).toHaveStyle({ backgroundColor: 'rgb(245, 158, 91)' }))
 })

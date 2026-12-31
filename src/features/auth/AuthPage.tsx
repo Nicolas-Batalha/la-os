@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { errorMessage } from '../../data/errors'
 import { useRepo } from '../../data/RepoProvider'
 import { Button, Field, Segmented } from '../../ui/controls'
@@ -11,7 +11,8 @@ type Mode = 'signin' | 'signup'
 
 export function AuthPage() {
   const repo = useRepo()
-  const [mode, setMode] = useState<Mode>('signin')
+  const [params] = useSearchParams()
+  const [mode, setMode] = useState<Mode>(params.get('conta') === 'nova' ? 'signup' : 'signin')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)

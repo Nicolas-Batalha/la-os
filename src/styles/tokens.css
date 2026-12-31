@@ -3,7 +3,8 @@
   --c-surface: #ffffff;
   --c-surface-2: #fff1ee;
   --c-line: #f1dfdb;
-  --c-text: #2b1b2e; /* ameixa */
+  --c-ameixa: #2b1b2e;
+  --c-text: var(--c-ameixa);
   --c-text-soft: #6f5b6c;
   --c-primary: #c9384a; /* framboesa */
   --c-on-primary: #ffffff;

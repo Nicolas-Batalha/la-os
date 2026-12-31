@@ -4,9 +4,27 @@ import { expect, test } from 'vitest'
 import { MemoryRepo } from '../data/memoryRepo'
 import { App } from './App'
 
-test('signed out goes to the sign-in page', async () => {
-  render(<App repo={new MemoryRepo()} initialPath="/" />)
+test('signed out, an app screen goes to the sign-in page', async () => {
+  render(<App repo={new MemoryRepo()} initialPath="/metas" />)
   expect(await screen.findByRole('heading', { name: /O dinheiro de vocês dois/ })).toBeInTheDocument()
+})
+
+test('signed out, the address of the site shows the laço home page', async () => {
+  render(<App repo={new MemoryRepo()} initialPath="/" />)
+  expect(await screen.findByRole('heading', { level: 1, name: 'A vida a dois, organizada com carinho.' })).toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: 'Tudo o que o casal precisa' })).toBeInTheDocument()
+  // Only what the app does today: no promises of features that do not exist, no price.
+  expect(screen.queryByText(/calendário menstrual|chat|localização|\/mês/i)).toBeNull()
+})
+
+test('home page "Entrar" opens sign-in; "Criar nosso espaço" opens sign-up', async () => {
+  const { unmount } = render(<App repo={new MemoryRepo()} initialPath="/" />)
+  await userEvent.click(await screen.findByRole('link', { name: 'Entrar' }))
+  expect(await screen.findByRole('radio', { name: 'Entrar' })).toBeChecked()
+  unmount()
+  render(<App repo={new MemoryRepo()} initialPath="/" />)
+  await userEvent.click((await screen.findAllByRole('link', { name: 'Criar nosso espaço' }))[0])
+  expect(await screen.findByRole('radio', { name: 'Criar conta' })).toBeChecked()
 })
 
 test('joining with an unknown code shows a clear error', async () => {
